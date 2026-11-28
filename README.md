@@ -1,6 +1,5 @@
 # Falcon (.fc)
 
-[![CI](https://github.com/nexaridev/falcon-language/actions/workflows/ci.yml/badge.svg)](https://github.com/nexaridev/falcon-language/actions/workflows/ci.yml)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/nexaridev/falcon-language)](https://github.com/nexaridev/falcon-language/releases)
 
