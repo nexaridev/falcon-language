@@ -323,7 +323,7 @@ final class Checker {
                             null, parameter.type() == Type.LIST_STRUCT ? parameter.structName() : null));
                 }
                 Type bodyType = expression(lambda.body());
-                if (bodyType == Type.VOID || bodyType == Type.RANGE) fail(lambda.token(), "A lambda must return a value.");
+                if (bodyType == Type.RANGE) fail(lambda.token(), "A lambda cannot return a range.");
                 FunctionType signature = new FunctionType(lambda.parameters(), bodyType, structNames.get(lambda.body()));
                 functionTypes.put(lambda, signature);
                 type = Type.FUNCTION;

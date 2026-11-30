@@ -9,6 +9,18 @@ import static falcon.Ast.*;
 final class StandardLibrary {
     private static final Map<String, Function> FUNCTIONS = new LinkedHashMap<>();
     static {
+        define("java.autoConstruct any className:string arguments:list");
+        define("java.autoStatic any className:string method:string arguments:list");
+        define("java.autoCall any target:any method:string arguments:list");
+        define("java.construct any className:string parameterTypes:list arguments:list");
+        define("java.call any target:any method:string parameterTypes:list arguments:list");
+        define("java.callStatic any className:string method:string parameterTypes:list arguments:list");
+        define("java.getField any target:any field:string");
+        define("java.setField void target:any field:string value:any");
+        define("java.getStatic any className:string field:string");
+        define("java.setStatic void className:string field:string value:any");
+        define("java.proxy any interfaceNames:list handler:any");
+        define("java.implement any interfaceName:string handler:any");
         // Native bridges for optional modules; public sources are outside stdlib.
         define("pillow.create int imageWidth:int imageHeight:int color:string");
         define("pillow.open int filename:string");

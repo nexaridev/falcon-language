@@ -1,0 +1,6 @@
+use minecraft as mc
+func onInitialize() {
+    mc.info("Hello from a Falcon Fabric mod!")
+    mc.info("Minecraft " + mc.gameVersion() + ", environment: " + mc.environment())
+    mc.info("Configuration folder: " + mc.configDir())
+}

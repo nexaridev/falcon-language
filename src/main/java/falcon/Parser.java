@@ -27,6 +27,12 @@ final class Parser {
                     path = advance().text(); expect("as"); alias = name();
                 } else {
                     alias = name(); path = alias.text() + ".fc";
+                    if (alias.text().equals("java") && match(":")) {
+                        Token part = name(); StringBuilder qualified = new StringBuilder(part.text());
+                        alias = part;
+                        while (match(".")) { part = name(); qualified.append('.').append(part.text()); alias = part; }
+                        path = "java:" + qualified;
+                    }
                     if (match("as")) alias = name();
                 }
                 endStatement(); imports.add(new Import(start, path, alias, named)); separators(); continue;

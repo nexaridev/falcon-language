@@ -1,0 +1,17 @@
+// Generic Fabric Event registration. Fabric API must be installed.
+use "java.fc" as j
+func register(owner: string, field: string, callbackType: string, handler: any) -> any {
+    var callback = j.implement(callbackType, handler)
+    var event = j.getStatic(owner, field)
+    j.call(event, "register", ["java.lang.Object"], [callback])
+    give callback
+}
+func serverStarted(handler: any) -> any {
+    give register("net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents", "SERVER_STARTED", "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents$ServerStarted", handler)
+}
+func serverStopping(handler: any) -> any {
+    give register("net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents", "SERVER_STOPPING", "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents$ServerStopping", handler)
+}
+func serverStopped(handler: any) -> any {
+    give register("net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents", "SERVER_STOPPED", "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents$ServerStopped", handler)
+}

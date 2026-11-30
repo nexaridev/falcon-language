@@ -1,0 +1,9 @@
+use "java.fc" as j
+use "context.fc" as context
+func logger() -> any {
+    give j.callStatic("org.slf4j.LoggerFactory", "getLogger", ["java.lang.String"], [context.modId()])
+}
+func info(message: string) { j.call(logger(), "info", ["java.lang.String"], [message]) }
+func warn(message: string) { j.call(logger(), "warn", ["java.lang.String"], [message]) }
+func error(message: string) { j.call(logger(), "error", ["java.lang.String"], [message]) }
+func debug(message: string) { j.call(logger(), "debug", ["java.lang.String"], [message]) }

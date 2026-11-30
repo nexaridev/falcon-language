@@ -599,3 +599,13 @@ Conditionals use `if`, `elseif`, and `else`; `else if` also works. Existing `whe
 ## Optional libraries (Falcon 0.6)
 
 [telebot](docs/telebot.md) provides Telegram polling, messages, uploads, inline keyboards, and logs. [pillow](docs/pillow.md) provides image creation, editing, drawing, and PNG/JPEG saving. These public modules live in `libraries/`, outside the standard library. See [copy/import instructions](libraries/README.md). Their native backends are included in the Falcon runtime; importing a module starts no network activity.
+
+### Fabric mod development (experimental)
+
+`falcon mod minecraft init my-mod` creates a Fabric source mod.
+`falcon mod minecraft build my-mod` checks and packages it under `my-mod/build/libs`.
+Install Fabric Language Falcon separately in Minecraft. See
+[the modular Fabric integration and examples](https://github.com/nexaridev/minecraft-fabric)
+for requirements, version profiles and current limitations. Direct public JVM
+imports use `use java:package.Class`; this is runtime interop, not full Java type
+checking or automatic Minecraft remapping.

@@ -22,10 +22,13 @@ final class ModuleLoader {
                 }
             });
     private record Module(Program program, String namespace, Map<String, Module> imports) {}
+    private final Map<Module, Map<String, String>> javaImports = new java.util.IdentityHashMap<>();
     private final Map<Path, Module> modules = new LinkedHashMap<>();
     private final Map<String, Module> standardModules = new LinkedHashMap<>();
     private final Set<Path> active = new HashSet<>();
     private final Set<String> activeStandard = new HashSet<>();
+    private final Map<String, String> standardSourceFiles = new LinkedHashMap<>();
+    Map<String, String> standardSourceFiles() { return Map.copyOf(standardSourceFiles); }
     private final Map<String, String> sources = new LinkedHashMap<>();
     private Path overlayPath;
     private String overlaySource;
@@ -89,6 +92,15 @@ final class ModuleLoader {
         for (Function function : program.functions()) localNames.add(function.name().text());
         for (Import declaration : program.imports()) {
             String alias = declaration.alias().text();
+            if (declaration.path().startsWith("java:")) {
+                Map<String, String> classes = javaImports.computeIfAbsent(module, ignored -> new LinkedHashMap<>());
+                if (alias.equals("say") || localNames.contains(alias) || module.imports().containsKey(alias) || classes.containsKey(alias))
+                    throw new FalconError(declaration.alias(), "Import alias '" + alias + "' is already in use.");
+                classes.put(alias, declaration.path().substring(5));
+                continue;
+            }
+            if (javaImports.getOrDefault(module, Map.of()).containsKey(alias))
+                throw new FalconError(declaration.alias(), "Import alias '" + alias + "' is already in use.");
             checkModuleNameConflict(path.getParent(), declaration.path(), declaration.token());
             if (alias.equals("say") || localNames.contains(alias) || module.imports().containsKey(alias))
                 throw new FalconError(declaration.alias(), "Module alias '" + alias + "' is already in use.");
@@ -128,14 +140,16 @@ final class ModuleLoader {
                 module.imports().put(alias, nativeModule(nativeName, declaration.token()));
                 continue;
             }
-            String name = declaration.path().substring(0, Math.max(0, declaration.path().length() - 3));
+            int extension = declaration.path().lastIndexOf('.');
+            String name = extension > declaration.path().lastIndexOf('/')
+                    ? declaration.path().substring(0, extension) : declaration.path();
             if (declaration.named() && !Files.exists(path.getParent().resolve(declaration.path())) && hasStandard(name)) {
                 module.imports().put(alias, standardModule(name, declaration.token()));
                 continue;
             }
             Path imported;
             try {
-                Path relative = Path.of(declaration.path());
+                Path relative = path.getFileSystem().getPath(declaration.path());
                 if (declaration.path().isBlank() || relative.isAbsolute() || relative.getRoot() != null || !declaration.path().endsWith(".fc"))
                     throw new FalconError(declaration.token(), "module '" + name + "' is not installed; run falcon install \"" + name + "\"");
                 imported = path.getParent().resolve(relative).toRealPath();
@@ -233,7 +247,8 @@ final class ModuleLoader {
                 ? projectStandard.toString() : System.getProperty("falcon.stdlib", "");
         try {
             if (!directory.isBlank()) {
-                Path path = Path.of(directory).resolve(name + ".fc").toRealPath();
+                Path path = (projectStandard != null && Files.isRegularFile(projectStandard.resolve(name + ".fc"))
+                        ? projectStandard.resolve(name + ".fc") : Path.of(directory).resolve(name + ".fc")).toRealPath();
                 file = path.toString();
                 source = path.equals(overlayPath) ? overlaySource : Files.readString(path);
             } else {
@@ -246,6 +261,7 @@ final class ModuleLoader {
             throw new FalconError(site, "Cannot load Falcon standard library: " + e.getMessage());
         }
         sources.put(file, source);
+        standardSourceFiles.put(file, source);
         Program program = parse(source, file);
         var imports = new LinkedHashMap<String, Module>();
         Set<String> names = new HashSet<>();
@@ -323,6 +339,19 @@ final class ModuleLoader {
             int dot = name.indexOf('.');
             if (dot >= 0) {
                 String alias = name.substring(0, dot), member = name.substring(dot + 1);
+                String javaClass = javaImports.getOrDefault(module, Map.of()).get(alias);
+                if (javaClass != null) {
+                    var arguments = call.arguments().stream().map(a -> link(a, module)).toList();
+                    Expr owner = new Literal(call.token(), javaClass, Type.STRING);
+                    if (member.equals("construct")) return new Call(call.token(), List.of(owner,
+                            new ListExpr(call.token(), arguments)), "native::java::autoConstruct");
+                    if (member.equals("field")) {
+                        if (arguments.size() != 1) throw new FalconError(call.token(), "Java field(name) needs one field name.");
+                        return new Call(call.token(), List.of(owner, arguments.get(0)), "native::java::getStatic");
+                    }
+                    return new Call(call.token(), List.of(owner, new Literal(call.token(), member, Type.STRING),
+                            new ListExpr(call.token(), arguments)), "native::java::autoStatic");
+                }
                 Module imported = module.imports().get(alias);
                 if (imported == null) throw new FalconError(call.token(), "Unknown module '" + alias + "'; add a 'use' declaration.");
                 boolean hasFunction = imported.program().functions().stream().anyMatch(f -> f.name().text().equals(member));
@@ -339,7 +368,7 @@ final class ModuleLoader {
     }
 
     private void checkBinding(Token token, Module module) {
-        if (module.imports().containsKey(token.text()))
+        if (module.imports().containsKey(token.text()) || javaImports.getOrDefault(module, Map.of()).containsKey(token.text()))
             throw new FalconError(token, "A variable cannot use the module alias '" + token.text() + "'.");
     }
     private String qualify(String name, Module module) {

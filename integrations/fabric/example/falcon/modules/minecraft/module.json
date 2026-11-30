@@ -1,0 +1,6 @@
+{
+  "name": "minecraft",
+  "version": "0.1.0",
+  "main": "__init__.fc",
+  "description": "Fabric lifecycle context and log helpers for Falcon mods (experimental)."
+}

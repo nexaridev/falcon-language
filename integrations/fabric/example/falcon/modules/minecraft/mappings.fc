@@ -1,0 +1,15 @@
+use "java.fc" as j
+// Names and descriptors are version-specific, as in Fabric's MappingResolver API.
+func resolver() -> any {
+    var loader = j.callStatic("net.fabricmc.loader.api.FabricLoader", "getInstance", [], [])
+    give j.call(loader, "getMappingResolver", [], [])
+}
+func className(namespace: string, name: string) -> any {
+    give j.call(resolver(), "mapClassName", ["java.lang.String", "java.lang.String"], [namespace, name])
+}
+func methodName(namespace: string, owner: string, name: string, descriptor: string) -> any {
+    give j.call(resolver(), "mapMethodName", ["java.lang.String", "java.lang.String", "java.lang.String", "java.lang.String"], [namespace, owner, name, descriptor])
+}
+func fieldName(namespace: string, owner: string, name: string, descriptor: string) -> any {
+    give j.call(resolver(), "mapFieldName", ["java.lang.String", "java.lang.String", "java.lang.String", "java.lang.String"], [namespace, owner, name, descriptor])
+}

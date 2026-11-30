@@ -40,12 +40,12 @@ function structs(source) {
 }
 
 function imports(source) {
-    const pattern = new RegExp(`\\buse\\s+(?:"((?:\\\\.|[^"\\r\\n])*)"\\s+as\\s+(${identifier})|(${identifier})(?:[ \\t]+as[ \\t]+(${identifier}))?)`, 'gu');
+    const pattern = new RegExp(`\\buse\\s+(?:java:(${identifier}(?:\\.${identifier})*)(?:[ \\t]+as[ \\t]+(${identifier}))?|"((?:\\\\.|[^"\\r\\n])*)"\\s+as\\s+(${identifier})|(${identifier})(?:[ \\t]+as[ \\t]+(${identifier}))?)`, 'gu');
     const code = mask(source);
     return [...mask(source, false).matchAll(pattern)].filter(m => code.slice(m.index, m.index + 3) === 'use').map(m => ({
-        alias: m[2] || m[4] || m[3],
-        path: m[1] === undefined ? `${m[3]}.fc` : m[1].replace(/\\([nrt"\\])/g, (_, c) => ({ n: '\n', r: '\r', t: '\t' }[c] || c)),
-        named: m[1] === undefined
+        alias: m[1] ? (m[2] || m[1].split(".").pop()) : (m[4] || m[6] || m[5]),
+        path: m[1] ? `java:${m[1]}` : (m[3] === undefined ? `${m[5]}.fc` : m[3].replace(/\\([nrt"\\])/g, (_, c) => ({ n: '\n', r: '\r', t: '\t' }[c] || c))),
+        named: m[3] === undefined
     }));
 }
 

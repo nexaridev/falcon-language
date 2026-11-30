@@ -161,6 +161,7 @@ function activate(context) {
     async function readModule(document, alias) {
         const imported = language.imports(document.getText()).find(i => i.alias === alias);
         if (!imported) return '';
+        if (imported.path.startsWith('java:')) return 'func construct() -> any {}\nfunc field(name: string) -> any {}';
         const readSource = async filename => {
             const full = path.resolve(filename);
             const samePath = candidate => process.platform === 'win32'

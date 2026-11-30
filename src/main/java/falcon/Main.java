@@ -44,6 +44,7 @@ public final class Main {
                     + "       falcon --token-clear  (remove saved token)\n"
                     + "       falcon install -u  (update Falcon)\n"
                     + "       falcon --upd-quiet  (silence this update reminder)\n"
+                    + "       falcon mod minecraft <init|build> [directory] [--out=<directory>]\n"
                     + "       falcon setup\n"
                     + "       falcon repl\n"
                     + "       falcon jvm  (persistent JVM with an in-memory JIT cache)\n"
@@ -85,6 +86,7 @@ public final class Main {
             try { GitHubReleaseClient.saveToken(token, GitHubReleaseClient.configFile()); out.println("GitHub token saved successfully."); return 0; }
             catch (IOException e) { err.println("Could not save the GitHub token: " + e.getMessage()); return 1; }
         }
+        if (args[0].equals("mod")) return MinecraftModCommand.run(java.util.Arrays.copyOfRange(args, 1, args.length), out, err);
         if (args[0].equals("jvm")) {
             if (args.length != 1) { err.println("Usage: falcon jvm"); return 2; }
             return jvm(in, out, err);

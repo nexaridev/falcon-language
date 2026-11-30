@@ -117,6 +117,9 @@ public final class FalconTest {
         failure("if condition type", "func main() { if (1) {} }", "bool");
         runGroup("GUI", GuiTest::run);
         runGroup("modules", ModuleTest::run);
+        runGroup("embedded scripts", EmbeddedScriptTest::run);
+        runGroup("Java interop", JavaInteropTest::run);
+        runGroup("Minecraft mod packaging", MinecraftModTest::run);
         runGroup("package deploy/install", PackageTest::run);
         runGroup("JVM cache", JvmCacheTest::run);
         runGroup("JVM JIT", FastJitTest::run);

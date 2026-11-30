@@ -1,0 +1,17 @@
+// Optional public Java reflection bridge. Class/member names must match runtime mappings.
+use "native/java.fc" as native
+
+func construct(className: string, parameterTypes: list, arguments: list) -> any {
+    give native.construct(className, parameterTypes, arguments)
+}
+func call(target: any, method: string, parameterTypes: list, arguments: list) -> any {
+    give native.call(target, method, parameterTypes, arguments)
+}
+func callStatic(className: string, method: string, parameterTypes: list, arguments: list) -> any {
+    give native.callStatic(className, method, parameterTypes, arguments)
+}
+func getField(target: any, field: string) -> any { give native.getField(target, field) }
+func setField(target: any, field: string, value: any) { native.setField(target, field, value) }
+func getStatic(className: string, field: string) -> any { give native.getStatic(className, field) }
+func setStatic(className: string, field: string, value: any) { native.setStatic(className, field, value) }
+func implement(interfaceName: string, handler: any) -> any { give native.implement(interfaceName, handler) }

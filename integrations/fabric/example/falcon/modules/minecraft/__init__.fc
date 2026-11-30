@@ -1,0 +1,9 @@
+// Public context facade. Java, events and logging live in separate modules.
+use "context.fc" as context
+use "logging.fc" as logging
+func modId() -> string { give context.modId() }
+func modVersion() -> string { give context.modVersion() }
+func environment() -> string { give context.environment() }
+func configDir() -> string { give context.configDir() }
+func gameVersion() -> string { give context.gameVersion() }
+func info(message: string) { logging.info(message) }

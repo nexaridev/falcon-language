@@ -43,16 +43,20 @@ final class Interpreter {
     private final PrintStream out;
     private final NativeRuntime runtime;
     private long remaining;
+    private final long maxSteps;
     private int depth;
     Interpreter(Checker checker, PrintStream out, long maxSteps) {
         this(checker, out, maxSteps, System.in, List.of());
     }
     Interpreter(Checker checker, PrintStream out, long maxSteps, InputStream input, List<String> arguments) {
-        this.checker = checker; this.out = out; this.remaining = maxSteps;
+        this.checker = checker; this.out = out; this.remaining = maxSteps; this.maxSteps = maxSteps;
         this.runtime = new NativeRuntime(input, out, arguments);
     }
     void run() {
-        Function main = checker.functions.get("main");
+        runEntry("main");
+    }
+    void runEntry(String name) {
+        Function main = checker.functions.get(name);
         try { invoke(main, List.of(), main.name()); }
         finally { runtime.close(); }
     }
@@ -201,6 +205,27 @@ final class Interpreter {
                 }
                 if (call.token().text().equals("say")) {
                     out.println(args.stream().map(Values::display).collect(Collectors.joining(" "))); return null;
+                }
+                if (call.target().equals("native::java::implement") && args.get(1) instanceof LambdaValue handler) {
+                    if (handler.parameters().size() != 1 || handler.parameters().get(0).type() != Type.LIST)
+                        throw new FalconError(call.token(), "Java callbacks need a lambda with one list parameter.");
+                    args.set(1, (JavaInterop.Callback) values -> {
+                        synchronized (this) {
+                            if (depth == 0) remaining = maxSteps;
+                            return invoke(handler, java.util.Collections.singletonList(values), call.token());
+                        }
+                    });
+                }
+                if (call.target().equals("native::java::proxy") && args.get(1) instanceof LambdaValue handler) {
+                    if (handler.parameters().size() != 2 || handler.parameters().get(0).type() != Type.STRING
+                            || handler.parameters().get(1).type() != Type.LIST)
+                        throw new FalconError(call.token(), "Java proxy callbacks need (method: string, args: list). ");
+                    args.set(1, (JavaInterop.DispatchCallback) (method, values) -> {
+                        synchronized (this) {
+                            if (depth == 0) remaining = maxSteps;
+                            return invoke(handler, List.of(method, values), call.token());
+                        }
+                    });
                 }
                 if (StandardLibrary.function(call.target()) != null)
                     return runtime.invoke(call.target(), args, call.token());

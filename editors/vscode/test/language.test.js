@@ -28,3 +28,8 @@ test('number and container return types are preserved in signatures', () => {
     assert.deepEqual(functions('func square(x: number) -> number {} func values() -> list {} func object() -> map {} func value() -> any {}').map(f => f.result),
         ['number', 'list', 'map', 'any']);
 });
+
+test('Java imports preserve class paths and aliases', () => {
+assert.deepStrictEqual(imports('use java:java.lang.Math\nuse java:java.lang.StringBuilder as Builder').map(i => [i.alias, i.path]),
+    [['Math', 'java:java.lang.Math'], ['Builder', 'java:java.lang.StringBuilder']]);
+});

@@ -1,0 +1,7 @@
+use os
+use collections as c
+func modId() -> string { give c.asString(os.args()[0]) }
+func modVersion() -> string { give c.asString(os.args()[1]) }
+func environment() -> string { give c.asString(os.args()[2]) }
+func configDir() -> string { give c.asString(os.args()[3]) }
+func gameVersion() -> string { give c.asString(os.args()[4]) }

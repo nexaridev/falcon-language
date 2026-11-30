@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "fabric-language-falcon",
+  "version": "0.2.0",
+  "name": "Fabric Language Falcon",
+  "description": "Falcon script lifecycle entrypoints for Fabric mods (experimental).",
+  "license": "Apache-2.0",
+  "environment": "*",
+  "languageAdapters": {
+    "falcon": "falcon.fabric.FalconLanguageAdapter"
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "java": ">=21",
+    "minecraft": ">=1.21"
+  }
+}

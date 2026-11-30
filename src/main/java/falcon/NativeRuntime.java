@@ -59,6 +59,7 @@ final class NativeRuntime implements AutoCloseable {
     Object invoke(String key, List<Object> args, Token site) {
         String operation = key.substring("native::".length()).replace("::", ".");
         try {
+            if (operation.startsWith("java.")) return JavaInterop.invoke(operation, args);
             if (operation.startsWith("telebot.")) {
                 if (telegram == null) telegram = new TelegramRuntime(output);
                 return telegram.invoke(operation, args);
